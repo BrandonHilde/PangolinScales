@@ -71,7 +71,9 @@ Doc :: struct {
 	sel:       [dynamic]u32,
 	undo:      [dynamic]Doc_State,
 	redo:      [dynamic]Doc_State,
+	history_hold: int, // above 0 while a macro runs: its edits share the one snapshot taken before it
 	version:   int, // bumped on every change; render caches compare against it
+	edits:     int, // bumped by every change to the drawing (doc_changed), not by going to another frame
 	modified:  bool,
 	// view
 	zoom:      f32,
@@ -156,6 +158,7 @@ doc_display_name :: proc(d: ^Doc) -> string {
 
 doc_changed :: proc(d: ^Doc) {
 	d.version += 1
+	d.edits += 1
 	d.modified = true
 	if d.active_frame < len(d.frames) {
 		f := &d.frames[d.active_frame]
@@ -202,6 +205,12 @@ state_free :: proc(s: ^Doc_State) {
 }
 
 history_add :: proc(d: ^Doc, s: Doc_State) {
+	if d.history_hold > 0 {
+		// a macro is running: the snapshot taken before it already brings this back
+		s := s
+		state_free(&s)
+		return
+	}
 	append(&d.undo, s)
 	if len(d.undo) > UNDO_MAX {
 		state_free(&d.undo[0])
@@ -219,6 +228,20 @@ history_push :: proc(d: ^Doc) {
 // Call before changing the frames or the tags.
 frames_history_push :: proc(d: ^Doc) {
 	history_add(d, state_take_frames(d))
+}
+
+// Drops the most recent undo step (an action that turned out to change nothing). Not while a macro holds the history:
+// the step would be the macro's own snapshot.
+history_discard :: proc(d: ^Doc) {
+	if d.history_hold > 0 || len(d.undo) == 0 do return
+	s := pop(&d.undo)
+	state_free(&s)
+}
+
+// Puts back the most recent undo step without keeping a redo step (a cancelled or failed change).
+history_revert :: proc(d: ^Doc) {
+	if d.history_hold > 0 || len(d.undo) == 0 do return
+	state_restore(d, pop(&d.undo))
 }
 
 state_restore :: proc(d: ^Doc, s: Doc_State) {

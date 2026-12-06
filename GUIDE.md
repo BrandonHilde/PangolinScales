@@ -178,5 +178,58 @@ behave like a font in CSS (`font-family: icons`), so `color` and `font-size` sty
   it changes back into a single path.
 - SVG: `tspan` color overrides, text on a path, clip paths, masks, filters, patterns and embedded images are not supported.
 
+## AI agents
+AI agents such as Claude can use Pangolin Scales as an API, through the [Model Context Protocol](https://modelcontextprotocol.io)
+or plain HTTP. There are two ways to connect one.
+
+### Local API: the app you have open
+Turn on **Edit > Preferences > Local API access for AI agents**. While it's on, the app answers on
+`http://127.0.0.1:7842`, an address only this computer can reach. Web pages can't use it, and it's off until you turn it on.
+The agent works on the drawing in front of you, so you watch each change as it happens, and Edit > Undo takes back
+anything it did. The status bar says what the agent just did.
+
+Nothing needs installing: click **Copy for agent** in Preferences and paste the sentence to your agent. It tells the
+agent the address, and the agent reads the instructions from the app itself (`GET http://127.0.0.1:7842/` explains every
+tool and how to call it, with `curl` examples). Agents that speak MCP can use `http://127.0.0.1:7842/mcp` instead, for
+example `claude mcp add --transport http pangolin-scales http://127.0.0.1:7842/mcp`. Each Pangolin app has its own port
+(Pixels 7840, Paints 7841, Scales 7842); change it in Preferences if another program already uses it.
+
+### MCP: the agent starts its own copy
+An MCP client can start the program itself with `--mcp` and talk to it over standard input and output:
+
+- `PangolinScales --mcp` runs with no window. The agent gets its own drawings and fonts to work on. Your settings are read,
+  and nothing of yours is changed. Good for automation, such as working through a folder of files.
+- `PangolinScales --mcp --show` opens the usual window as well. The window closes when the agent's session ends, asking first
+  if anything is unsaved.
+
+To add it to Claude Code (use the full path to the program; on Windows `PangolinScales-console.exe`, on macOS
+`PangolinScales.app/Contents/MacOS/PangolinScales`):
+
+```sh
+claude mcp add pangolin-scales -- /path/to/PangolinScales --mcp
+```
+
+Other MCP clients (Claude Desktop and so on) take the same command in their settings:
+
+```json
+{ "mcpServers": { "pangolin-scales": { "command": "/path/to/PangolinScales", "args": ["--mcp"] } } }
+```
+
+### What the agent can do
+Both ways offer the same tools:
+
+| Tool | What it does |
+|---|---|
+| `document_info` | The drawing or font as JSON: size, the objects (with bounds, fill and stroke), selection, frames, font metrics |
+| `get_image`, `read_pixels`, `get_svg` | See it (a PNG), read exact pixel colors, or read the exact geometry as SVG |
+| `list_operations`, `run_operations` | Arrange, align, booleans, offset and simplify, styles, transforms, frames, page size and export. A list of them runs as one undo step, and if one fails the document is put back |
+| `add_shape`, `add_path`, `add_text`, `import_svg` | Rectangles, ellipses, polygons, stars, lines; paths from SVG path data; text; whole SVG snippets |
+| `select_objects`, `set_style`, `transform_objects`, `update_object` | Change what's there: fill, stroke, dashes, gradients, move, scale, rotate |
+| `new_font`, `list_glyphs`, `select_glyph`, `get_glyph`, `set_glyph`, `add_glyphs`, `set_font_info`, `preview_text` | Fonts: draw glyphs from SVG path data, set metrics, preview text in the font |
+| `new_document`, `open_document`, `save_document`, `export_image` | Files: SVG, TTF, PNG and GIF |
+| `list_documents`, `switch_document`, `close_document`, `undo`, `redo`, `history` | Open documents and history: `history` lists the agent's changes, and `undo` can go back to just after one |
+
+Each tool call that changes the drawing is one step in Edit > Undo.
+
 ## License
 BSD 3-Clause. See [LICENSE](LICENSE).

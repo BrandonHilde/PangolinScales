@@ -73,6 +73,7 @@ Cmd :: enum {
 	Toggle_Files,
 	Toggle_Navigator,
 	UI_Scale,
+	Preferences,
 	Page_Size,
 	Fit_Page_To_Content,
 	Trace_Load,
@@ -167,7 +168,7 @@ clip_nodes: [dynamic]^Node
 
 run_cmd :: proc(c: Cmd) {
 	d := doc
-	if d == nil && c != .New && c != .Open && c != .Quit && c != .New_Font && c != .About && c != .Shortcuts && c != .UI_Scale do return
+	if d == nil && c != .New && c != .Open && c != .Quit && c != .New_Font && c != .About && c != .Shortcuts && c != .UI_Scale && c != .Preferences do return
 	// a font has one frame per document, and its glyphs take their place
 	if d != nil && d.kind == .Font && c >= .Frame_New && c <= .Frame_Props do return
 	if c >= .Recent_First && c <= .Recent_Last {
@@ -376,6 +377,8 @@ run_cmd :: proc(c: Cmd) {
 		dialog_open(.Frame_Props)
 	case .UI_Scale:
 		dialog_open(.UI_Scale)
+	case .Preferences:
+		dialog_open(.Prefs)
 	case .Shortcuts:
 		dialog_open(.Shortcuts)
 	case .About:

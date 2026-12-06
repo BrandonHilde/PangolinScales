@@ -313,6 +313,13 @@ offset_path :: proc(segs: []Seg, dist: f32) -> Path {
 }
 
 cmd_offset :: proc(d: ^Doc, dir: f32) {
+	amount := dir * max(5 / d.zoom, 1)
+	if cur_sw > 0 do amount = dir * cur_sw
+	cmd_offset_by(d, amount)
+}
+
+// Grows (amount > 0) or shrinks the selected shapes by `amount` document units.
+cmd_offset_by :: proc(d: ^Doc, amount: f32) {
 	nodes := sel_nodes(d)
 	if len(nodes) == 0 do return
 	// offset treats every subpath as closed, which would add a straight edge to an open path
@@ -328,8 +335,6 @@ cmd_offset :: proc(d: ^Doc, dir: f32) {
 		}
 	}
 	history_push(d)
-	amount := dir * max(5 / d.zoom, 1)
-	if cur_sw > 0 do amount = dir * cur_sw
 	clear(&d.sel)
 	changed, kept := false, false
 	for n in nodes {
@@ -360,10 +365,7 @@ cmd_offset :: proc(d: ^Doc, dir: f32) {
 	}
 	if kept do set_status("Nothing would be left, so it was kept")
 	if !changed {
-		if len(d.undo) > 0 {
-			s := pop(&d.undo)
-			state_free(&s)
-		}
+		history_discard(d)
 		return
 	}
 	doc_changed(d)
@@ -424,10 +426,14 @@ cmd_stroke_to_path :: proc(d: ^Doc) {
 }
 
 cmd_simplify :: proc(d: ^Doc) {
+	cmd_simplify_tol(d, max(1.5 / d.zoom, 0.25))
+}
+
+// Simplifies the selected shapes, letting the outline move by about `tol` document units.
+cmd_simplify_tol :: proc(d: ^Doc, tol: f32) {
 	nodes := sel_nodes(d)
 	if !any_shape(nodes) do return
 	history_push(d)
-	tol := max(1.5 / d.zoom, 0.25)
 	for n in nodes {
 		if n.kind == .Group do continue
 		if n.kind == .Text do text_to_path(n)

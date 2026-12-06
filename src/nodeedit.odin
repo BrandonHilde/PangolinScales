@@ -591,10 +591,7 @@ pen_finish :: proc(keep: bool) {
 				if i := node_index(p, n); i >= 0 do ordered_remove(&p.children, i)
 			}
 			node_free(n)
-			if len(d.undo) > 0 {
-				s := pop(&d.undo)
-				state_free(&s)
-			}
+			history_discard(d)
 		}
 		doc_changed(d)
 	}

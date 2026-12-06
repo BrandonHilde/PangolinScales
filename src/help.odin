@@ -136,6 +136,8 @@ cmd_help :: proc(c: Cmd) -> string {
 		return "Off: open paths stay open, and Union joins them without adding a line. On: Union, Subtract, Intersect, Exclude and Offset close them with a straight line, and a freehand stroke ending near its start closes itself."
 	case .UI_Scale:
 		return "Make the whole interface larger or smaller, or let it size itself to fit your screen."
+	case .Preferences:
+		return "Settings for the app itself, such as letting AI agents use it through the local API."
 	case .Toggle_Onion:
 		return "Show faint copies of the neighboring frames under this one, to help with drawing motion."
 	case .Toggle_Timeline:

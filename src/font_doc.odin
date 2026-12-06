@@ -129,8 +129,8 @@ font_load_glyph :: proc(d: ^Doc, idx: int) {
 		// the ascender may have moved since: keep the shapes where they are in font units
 		if dy := f.em_top - g.edit.top; dy != 0 {
 			tree_shift(d.root, 0, dy)
-			for s in d.undo do tree_shift(s.root, 0, dy)
-			for s in d.redo do tree_shift(s.root, 0, dy)
+			for &s in d.undo do state_shift(&s, 0, dy)
+			for &s in d.redo do state_shift(&s, 0, dy)
 		}
 		g.edit = {}
 	} else {
@@ -184,6 +184,12 @@ font_set_outline :: proc(d: ^Doc, segs: []Seg) {
 // Moves every shape of a tree, in document units.
 tree_shift :: proc(root: ^Node, dx, dy: f32) {
 	for c in root.children do node_translate(c, dx, dy)
+}
+
+// Moves every shape an undo state holds: its drawing, or each frame's (a macro's snapshot holds every frame).
+state_shift :: proc(s: ^Doc_State, dx, dy: f32) {
+	if s.root != nil do tree_shift(s.root, dx, dy)
+	for f in s.frames do tree_shift(f.root, dx, dy)
 }
 
 // Writes the editing document's shapes back into the glyph (font units, y up): every visible fill and stroke.
@@ -267,8 +273,8 @@ font_metrics_changed :: proc(d: ^Doc) {
 	if dy := f32(f.asc) - f.em_top; dy != 0 {
 		f.em_top = f32(f.asc)
 		tree_shift(d.root, 0, dy)
-		for s in d.undo do tree_shift(s.root, 0, dy)
-		for s in d.redo do tree_shift(s.root, 0, dy)
+		for &s in d.undo do state_shift(&s, 0, dy)
+		for &s in d.redo do state_shift(&s, 0, dy)
 		doc_changed(d)
 		f.synced = d.version // the outline in font units is unchanged
 	}

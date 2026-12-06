@@ -143,6 +143,8 @@ menu_build :: proc(idx: int) {
 		popup_sep()
 		item("Select All", cmd = .Select_All)
 		item("Deselect", cmd = .Deselect)
+		popup_sep()
+		item("Preferences...", cmd = .Preferences)
 	case "Object":
 		item("Group", cmd = .Group)
 		item("Ungroup", cmd = .Ungroup)

@@ -42,10 +42,7 @@ text_finish :: proc() {
 		}
 		node_free(n)
 		clear(&d.sel)
-		if text_new && len(d.undo) > 0 {
-			s := pop(&d.undo)
-			state_free(&s)
-		}
+		if text_new do history_discard(d)
 		doc_changed(d)
 	}
 }

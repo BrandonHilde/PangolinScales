@@ -279,6 +279,7 @@ selftest :: proc() -> int {
 	keys_selftest(&t)
 	workspaces_selftest(&t)
 	files_selftest(&t)
+	macros_selftest(&t)
 
 	fmt.printf("%d passed, %d failed\n", t.passed, t.failed)
 	return t.failed == 0 ? 0 : 1

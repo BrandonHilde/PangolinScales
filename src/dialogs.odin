@@ -19,6 +19,7 @@ Dialog_Kind :: enum {
 	Frame_Props,
 	Workspaces,
 	Palette_Save,
+	Prefs,
 }
 
 Dialog :: struct {
@@ -65,7 +66,7 @@ dialog_open :: proc(k: Dialog_Kind) {
 		dialog.a, dialog.b = int(doc.w), int(doc.h)
 	case .Add_Glyphs:
 		dialog.a = 0
-	case .None, .Confirm_Close, .Message, .Shortcuts, .About, .Group_Rename, .Font, .UI_Scale, .Tags, .Palette_Save:
+	case .None, .Confirm_Close, .Message, .Shortcuts, .About, .Group_Rename, .Font, .UI_Scale, .Tags, .Palette_Save, .Prefs:
 	}
 }
 
@@ -242,6 +243,8 @@ dialogs_run :: proc() {
 		dlg_font()
 	case .UI_Scale:
 		dlg_ui_scale()
+	case .Prefs:
+		dlg_prefs()
 	case .Tags:
 		dlg_tags()
 		if dialog.kind != .Tags do tags_dialog_closed(doc)
@@ -250,4 +253,12 @@ dialogs_run :: proc() {
 	case .Workspaces:
 		dlg_workspaces()
 	}
+}
+
+// Preferences: for now, the local API (shared_api.odin). The setting applies as it's changed.
+dlg_prefs :: proc() {
+	c := dialog_frame("Preferences", 330, 64 + API_PREFS_H)
+	api_prefs_ui(c.x, c.y, c.w)
+	ok, cancel := dialog_buttons(c, "Close Preferences (Enter).")
+	if ok || cancel do dialog_close()
 }

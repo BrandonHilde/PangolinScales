@@ -38,6 +38,11 @@ workspaces, what the file browser does here) - `icons`, `brand`, `prefs`, `filei
 OdinUI host, widgets, `gfx`, pen input, the file browser, tags and playback, image decoders and the GIF encoder, shared with the other
 Pangolin tools.
 
+`--mcp` serves AI agents over stdin/stdout (the Model Context Protocol, see the [guide](GUIDE.md#ai-agents)), with no
+window; add `--show` for the window too. Edit > Preferences > Local API access serves the same tools from the open app
+over HTTP. The server is `libs/shared/src/mcp.odin` and `api.odin`; Scales' side (document, shape and font tools) is
+`src/mcp_app.odin`, and its operations are the macro nodes in `src/macros.odin`.
+
 ## Releases
 A tag such as `v0.9.0-beta` (matching `APP_VERSION` in `src/brand.odin`) runs `.github/workflows/release.yml`: it builds Windows, macOS and Linux bundles, runs `--selftest` inside each, and makes a draft GitHub release to try before publishing. Actions > Release > Run workflow builds the bundles without releasing. The workflow and the packaging script (`libs/shared/release/package.sh`) live in [PangolinShared](https://github.com/BrandonHilde/PangolinShared).
 

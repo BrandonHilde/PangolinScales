@@ -29,6 +29,7 @@ main :: proc() {
 	clicks := make([dynamic]Script_Click)
 	drags := make([dynamic]Script_Drag)
 	hover: Script_Click // moves the pointer without clicking, for checking tooltips with --shot
+	mcp_arg, mcp_show := false, false // --mcp: serve AI agents over stdin/stdout; --show: with the window open
 	args := os.args
 	for i := 1; i < len(args); i += 1 {
 		a := args[i]
@@ -103,7 +104,24 @@ main :: proc() {
 			os.exit(icon_sheet(args[i + 1]))
 		case a == "--selftest":
 			os.exit(selftest())
+		case a == "--mcp":
+			mcp_arg = true
+		case a == "--show":
+			mcp_show = true
 		}
+	}
+
+	if mcp_arg && !mcp_show {
+		open_args := make([dynamic]string)
+		for i := 1; i < len(args); i += 1 {
+			a := args[i]
+			if strings.has_prefix(a, "--") {
+				if a == "--shot" || a == "--scale" || a == "--size" || a == "--shot-frame" || a == "--clicks" || a == "--drag" || a == "--hover" || a == "--menu" do i += 1
+				continue
+			}
+			append(&open_args, a)
+		}
+		os.exit(mcp_headless(open_args[:]))
 	}
 
 	if !gfx_init(APP_NAME, shot_path != "", win_w, win_h) {
@@ -135,6 +153,8 @@ main :: proc() {
 	// a file that could not be opened (gone, or not one Scales reads) leaves no document: start a new one
 	if !opened || len(docs) == 0 do add_doc(doc_new(.Svg, "Untitled", 1024, 768))
 	if demo do demo_setup()
+	if mcp_arg do mcp_start()
+	api_apply() // Preferences > Local API access
 
 	frame_no := 0
 	for !want_quit {
@@ -177,6 +197,12 @@ main :: proc() {
 		ui.input_layer = (dialog.kind != .None ? 2 : 0) + (popup.open ? 1 : 0)
 		for p in gfx.dropped do open_path(p)
 		shortcuts_update()
+		// an AI agent's requests (--mcp --show); when it disconnects the window closes as usual, asking about unsaved work
+		if mcp_arg && !mcp_poll() {
+			mcp_arg = false
+			request_quit()
+		}
+		api_poll() // the same, from agents using the local API
 		playback_update(ui.dt)
 		if status_t > 0 do status_t -= ui.dt
 		if menu_arg >= 0 && frame_no == 3 do menu_request = menu_arg
