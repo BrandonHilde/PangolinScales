@@ -192,7 +192,7 @@ panel_font_props :: proc(d: ^Doc, r: Rect) {
 	over := ui_hover(r)
 	real_mx, real_my := panel_pointer_begin(r)
 	defer panel_pointer_end(real_mx, real_my)
-	if over && ui.wheel != 0 && ui.focus_id == 0 && !popup.open do font_prop_scroll = max(font_prop_scroll - i32(ui.wheel * 24), 0)
+	if wh := wheel_for_scroll(); over && wh != 0 && ui.focus_id == 0 && !popup.open do font_prop_scroll = max(font_prop_scroll - i32(wh * 24), 0)
 	x := r.x + 8
 	w := r.w - 16
 	y := r.y + 6 - font_prop_scroll
