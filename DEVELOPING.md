@@ -44,7 +44,7 @@ over HTTP. The server is `libs/shared/src/mcp.odin` and `api.odin`; Scales' side
 `src/mcp_app.odin`, and its operations are the macro nodes in `src/macros.odin`.
 
 ## Releases
-A tag such as `v0.9.0-beta` (matching `APP_VERSION` in `src/brand.odin`) runs `.github/workflows/release.yml`: it builds Windows, macOS and Linux bundles, runs `--selftest` inside each, and makes a draft GitHub release to try before publishing. Actions > Release > Run workflow builds the bundles without releasing. The workflow and the packaging script (`libs/shared/release/package.sh`) live in [PangolinShared](https://github.com/BrandonHilde/PangolinShared).
+A tag such as `v1.0.0` (matching `APP_VERSION` in `src/brand.odin`) runs `.github/workflows/release.yml`: it builds Windows, macOS and Linux bundles, runs `--selftest` inside each, and makes a draft GitHub release to try before publishing. Actions > Release > Run workflow builds the bundles without releasing. The workflow and the packaging script (`libs/shared/release/package.sh`) live in [PangolinShared](https://github.com/BrandonHilde/PangolinShared).
 
 ## License
 BSD 3-Clause. See [LICENSE](LICENSE).
