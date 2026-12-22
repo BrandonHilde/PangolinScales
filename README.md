@@ -19,7 +19,7 @@
   <a href="DEVELOPING.md">For developers</a>
 </p>
 
-![Pangolin Scales with the vector pangolin open](docs/screenshots/scales-editor.png)
+![Pangolin Scales with a poster of a pangolin in a mountain valley open](docs/screenshots/scales-editor.png)
 
 ## Download
 
@@ -59,12 +59,25 @@ Each download has an `INSTALL.txt` with the details, including where your settin
 - **Draw with a tablet.** Pen pressure and the eraser end work with Wacom, Huion and similar tablets.
 - **Open and save SVG** that other apps understand, and export PNG at any size.
 
-![Gradients, text and dashed strokes in Pangolin Scales](docs/screenshots/scales-shapes.png)
+![Editing the points of one petal in a rosette of gradients](docs/screenshots/scales-shapes.png)
 
 ![Editing the letter A of a font in Pangolin Scales](docs/screenshots/scales-font-editing.png)
 
 Every control tells you what it does when you rest the pointer on it, and **F1** lists all the shortcuts. The
 [full guide](GUIDE.md) covers everything in detail.
+
+## Made with Pangolin Scales
+
+![Pangolin Valley, a travel poster](docs/gallery/pangolin-valley.png)
+
+<p align="center">
+  <img src="docs/gallery/floating-island.png" width="55%" alt="An isometric floating island with a cottage and a waterfall">
+  <img src="docs/gallery/scale-rosette.png" width="42%" alt="A rosette of overlapping scales">
+</p>
+
+Open them in Pangolin Scales to see how they're made: [pangolin-valley.svg](docs/gallery/pangolin-valley.svg),
+[floating-island.svg](docs/gallery/floating-island.svg) and [scale-rosette.svg](docs/gallery/scale-rosette.svg). An AI
+agent drew these through the app's built-in [MCP server](GUIDE.md#ai-agents).
 
 ## The Pangolin family
 
